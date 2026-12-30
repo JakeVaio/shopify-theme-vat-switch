@@ -1,0 +1,75 @@
+{%- doc -%}
+  VAT rows for the basket. Put it just above the theme's own total, and leave
+  that total as it is: it is what the customer pays.
+
+  With the switch on, it shows the VAT included in the total. With it off, it
+  shows the subtotal without VAT, then the VAT, which add up to the total.
+
+  @example
+  {% render 'vat-cart-total' %}
+{%- enddoc -%}
+
+{%- liquid
+  capture active
+    render 'vat-rate'
+  endcapture
+
+  assign items_total = 0
+  assign items_ex = 0
+  assign items_vat = 0
+  for item in cart.items
+    capture vat_rate
+      render 'vat-rate', product: item.product
+    endcapture
+    assign scaled_rate = vat_rate | times: 10000 | round
+    assign line = item.final_line_price
+    assign items_total = items_total | plus: line
+    if cart.taxes_included
+      assign divisor = scaled_rate | plus: 1000000
+      assign double_divisor = divisor | times: 2
+      assign line_ex = line | times: 2000000 | plus: divisor | divided_by: double_divisor
+      assign items_ex = items_ex | plus: line_ex
+    else
+      assign line_vat = line | times: scaled_rate | times: 2 | plus: 1000000 | divided_by: 2000000
+      assign items_vat = items_vat | plus: line_vat
+    endif
+  endfor
+
+  # A discount on the whole order is not in the line prices. Share it out in
+  # proportion, then let the VAT be whatever is left of the real total.
+  assign total = cart.total_price
+  if items_total > 0
+    assign double_items = items_total | times: 2
+    if cart.taxes_included
+      assign subtotal = items_ex | times: total | times: 2 | plus: items_total | divided_by: double_items
+      assign vat = total | minus: subtotal
+    else
+      assign subtotal = total
+      assign vat = items_vat | times: total | times: 2 | plus: items_total | divided_by: double_items
+    endif
+  endif
+-%}
+
+{%- if active != blank and items_total > 0 -%}
+  <div class="vat-cart-total">
+    <p class="vat-cart-total__row vat-ex">
+      <span>Subtotal {{ settings.vat_label_ex | default: 'ex. VAT' | escape }}</span>
+      <span>{{ subtotal | money }}</span>
+    </p>
+    {%- if cart.taxes_included -%}
+      <p class="vat-cart-total__row vat-ex">
+        <span>VAT</span>
+        <span>{{ vat | money }}</span>
+      </p>
+      <p class="vat-cart-total__row vat-inc">
+        <span>Includes VAT of</span>
+        <span>{{ vat | money }}</span>
+      </p>
+    {%- else -%}
+      <p class="vat-cart-total__row">
+        <span>VAT, added at checkout</span>
+        <span>{{ vat | money }}</span>
+      </p>
+    {%- endif -%}
+  </div>
+{%- endif -%}

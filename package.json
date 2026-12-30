@@ -1,0 +1,14 @@
+{
+  "name": "shopify-theme-vat-switch",
+  "private": true,
+  "description": "Only for running the tests. The theme files have no build step and no dependencies.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"test/*.test.js\""
+  },
+  "devDependencies": {
+    "@shopify/theme-check-node": "^4.2.0",
+    "jsdom": "^31.3.0"
+  }
+}

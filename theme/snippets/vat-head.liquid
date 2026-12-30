@@ -1,0 +1,23 @@
+{%- doc -%}
+  Render this once, inside the head of layout/theme.liquid.
+
+  The small script runs before anything is drawn, so a returning visitor never
+  sees the wrong price first. Without JavaScript, prices include VAT.
+
+  @example
+  {% render 'vat-head' %}
+{%- enddoc -%}
+
+{%- capture active %}{% render 'vat-rate' %}{% endcapture -%}
+<style>html:not([data-vat="ex"]) .vat-ex,html[data-vat="ex"] .vat-inc{display:none!important}</style>
+{%- if active != blank %}
+  <script>
+    (function (root) {
+      var saved;
+      try { saved = localStorage.getItem('vat-mode'); } catch (error) {}
+      root.dataset.vat = saved === 'inc' || saved === 'ex' ? saved : '{% if settings.vat_default == 'ex' %}ex{% else %}inc{% endif %}';
+    })(document.documentElement);
+  </script>
+  {{ 'vat-switch.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'vat-switch.js' | asset_url }}" defer="defer"></script>
+{%- endif -%}

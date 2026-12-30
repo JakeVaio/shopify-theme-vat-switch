@@ -1,0 +1,20 @@
+{%- doc -%}
+  The switch. Put it in the header, and in the mobile menu if there is one.
+  You can use it as many times as you like and they stay in step.
+
+  @param {string} [label] - The text next to it. Defaults to the theme setting.
+  @param {string} [class] - An extra class.
+
+  @example
+  {% render 'vat-switch' %}
+{%- enddoc -%}
+
+{%- capture active %}{% render 'vat-rate' %}{% endcapture -%}
+{%- if active != blank -%}
+  <vat-switch class="{{ class | escape }}">
+    <button type="button" class="vat-switch" role="switch" aria-checked="true">
+      <span class="vat-switch__track" aria-hidden="true"><span class="vat-switch__thumb"></span></span>
+      <span>{{ label | default: settings.vat_switch_label | default: 'Show prices with VAT' | escape }}</span>
+    </button>
+  </vat-switch>
+{%- endif -%}

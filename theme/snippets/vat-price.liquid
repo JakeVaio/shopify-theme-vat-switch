@@ -1,0 +1,68 @@
+{%- doc -%}
+  A price with and without VAT. Both are in the page, and the VAT switch
+  decides which one shows. Use it wherever the theme has `{{ price | money }}`.
+
+  It outputs HTML. For an attribute, or a sentence that goes through the `t`
+  filter, use `only` to get one price as plain text, and write the sentence
+  twice: once in an element with class "vat-inc" and once with "vat-ex".
+
+  @param {number} cents - The price as Liquid gives it, such as product.price.
+  @param {product} [product] - The product, so that its own VAT rate is used.
+  @param {number} [rate] - A VAT rate that overrides the product's.
+  @param {boolean} [show_label] - Show "inc. VAT" or "ex. VAT". Defaults to true.
+  @param {string} [only] - "inc" or "ex". Outputs just that price, with no label or markup.
+  @param {boolean} [with_currency] - Show the currency code. Defaults to the theme's own setting.
+
+  @example
+  {% render 'vat-price', cents: product.price, product: product %}
+{%- enddoc -%}
+
+{%- liquid
+  assign with_currency = with_currency | default: settings.currency_code_enabled, allow_false: true
+  assign show_label = show_label | default: true, allow_false: true
+
+  capture vat_rate
+    render 'vat-rate', product: product, rate: rate
+  endcapture
+
+  assign inc = cents
+  if vat_rate != blank and cents != blank
+    # Whole numbers only: 1000000 stands for 100%. Halves of a penny round up.
+    assign scaled_rate = vat_rate | times: 10000 | round
+    if cart.taxes_included
+      assign divisor = scaled_rate | plus: 1000000
+      assign double_divisor = divisor | times: 2
+      assign ex = cents | times: 2000000 | plus: divisor | divided_by: double_divisor
+    else
+      assign ex = cents
+      assign vat = cents | times: scaled_rate | times: 2 | plus: 1000000 | divided_by: 2000000
+      assign inc = cents | plus: vat
+    endif
+  endif
+
+  if with_currency
+    assign inc_money = inc | money_with_currency
+    assign ex_money = ex | money_with_currency
+  else
+    assign inc_money = inc | money
+    assign ex_money = ex | money
+  endif
+-%}
+
+{%- if vat_rate == blank or cents == blank -%}
+  {{- inc_money -}}
+{%- elsif only == 'inc' -%}
+  {{- inc_money -}}
+{%- elsif only == 'ex' -%}
+  {{- ex_money -}}
+{%- else -%}
+  <span class="vat-inc">
+    {{- inc_money -}}
+    {%- if show_label %} <span class="vat-label">{{ settings.vat_label_inc | default: 'inc. VAT' | escape }}</span>{% endif -%}
+  </span>
+  {%- comment -%} No space between the two, so nothing shifts when they swap. {%- endcomment -%}
+  <span class="vat-ex">
+    {{- ex_money -}}
+    {%- if show_label %} <span class="vat-label">{{ settings.vat_label_ex | default: 'ex. VAT' | escape }}</span>{% endif -%}
+  </span>
+{%- endif -%}

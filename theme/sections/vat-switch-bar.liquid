@@ -1,0 +1,18 @@
+<div class="vat-bar">
+  {%- render 'vat-switch' -%}
+</div>
+
+{% schema %}
+{
+  "name": "VAT switch",
+  "tag": "section",
+  "enabled_on": { "groups": ["header"] },
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Set the VAT rate, labels and countries under Theme settings, VAT switch."
+    }
+  ],
+  "presets": [{ "name": "VAT switch" }]
+}
+{% endschema %}

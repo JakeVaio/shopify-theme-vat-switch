@@ -1,0 +1,32 @@
+{
+  "name": "VAT switch",
+  "settings": [
+    {
+      "type": "number",
+      "id": "vat_rate",
+      "label": "VAT rate (%)",
+      "default": 20,
+      "info": "For products with another rate, add a decimal metafield called custom.vat_rate. Use 0 for zero-rated."
+    },
+    {
+      "type": "text",
+      "id": "vat_countries",
+      "label": "Countries",
+      "default": "GB",
+      "info": "Two-letter codes, separated by commas. Visitors from anywhere else see normal prices and no switch."
+    },
+    {
+      "type": "select",
+      "id": "vat_default",
+      "label": "New visitors see prices",
+      "options": [
+        { "value": "inc", "label": "Including VAT" },
+        { "value": "ex", "label": "Excluding VAT" }
+      ],
+      "default": "inc"
+    },
+    { "type": "text", "id": "vat_switch_label", "label": "Switch label", "default": "Show prices with VAT" },
+    { "type": "text", "id": "vat_label_inc", "label": "Label with VAT", "default": "inc. VAT" },
+    { "type": "text", "id": "vat_label_ex", "label": "Label without VAT", "default": "ex. VAT" }
+  ]
+}

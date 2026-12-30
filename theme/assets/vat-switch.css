@@ -1,0 +1,83 @@
+/* Set --vat-switch-on and --vat-switch-off anywhere to match your theme.
+   Sizes are in px because many themes change what 1rem means. */
+.vat-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.vat-switch:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.vat-switch__track {
+  flex: none;
+  width: 40px;
+  height: 24px;
+  padding: 3px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: var(--vat-switch-off, #767676);
+  transition: background-color 150ms;
+}
+
+.vat-switch__thumb {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 150ms;
+}
+
+.vat-switch[aria-checked="true"] .vat-switch__track {
+  background: var(--vat-switch-on, #1f6f54);
+}
+
+.vat-switch[aria-checked="true"] .vat-switch__thumb {
+  transform: translateX(16px);
+}
+
+.vat-label {
+  font-size: 0.8em;
+  opacity: 0.8;
+}
+
+.vat-bar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 24px;
+}
+
+.vat-cart-total__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 8px;
+}
+
+@media (forced-colors: active) {
+  .vat-switch__track {
+    border: 1px solid ButtonText;
+  }
+  .vat-switch__thumb {
+    background: ButtonText;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vat-switch__track,
+  .vat-switch__thumb {
+    transition: none;
+  }
+}

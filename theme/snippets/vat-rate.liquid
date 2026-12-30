@@ -1,0 +1,29 @@
+{%- doc -%}
+  Outputs the VAT rate for a product as a percentage, such as 20. Outputs
+  nothing when the VAT switch is off for the visitor's country.
+  Other VAT snippets use this. You should not need to render it yourself.
+
+  The first of these that is set wins:
+    1. the `rate` parameter
+    2. the product's `custom.vat_rate` metafield (0 for zero-rated goods)
+    3. the VAT rate in the theme settings
+  Gift cards are always 0.
+
+  @param {product} [product] - The product being priced.
+  @param {number} [rate] - A VAT rate that overrides everything else.
+{%- enddoc -%}
+
+{%- liquid
+  assign countries = settings.vat_countries | default: 'GB' | upcase | remove: ' ' | split: ','
+  if countries contains localization.country.iso_code
+    if rate != blank
+      echo rate
+    elsif product.gift_card?
+      echo 0
+    elsif product.metafields.custom.vat_rate.value != blank
+      echo product.metafields.custom.vat_rate.value
+    else
+      echo settings.vat_rate | default: 20
+    endif
+  endif
+-%}
